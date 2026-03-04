@@ -1,14 +1,24 @@
-# This will ensure the database is clean before we add new fake data
-Product.destroy_all
+require "csv"
 
-# Generate 676 fake products
-676.times do
-  Product.create(
-    title: Faker::Commerce.product_name,
-    description: Faker::Lorem.sentence(word_count: 10),
-    price: Faker::Commerce.price,
-    stock_quantity: Faker::Number.between(from: 1, to: 100)
+Product.destroy_all
+Category.destroy_all
+
+csv_file = Rails.root.join('db/products.csv')
+csv_data = File.read(csv_file)
+
+products = CSV.parse(csv_data, headers: true, encoding: 'utf-8')
+
+products.each do |row|
+  category = Category.find_or_create_by(name: row['category'])
+
+  Product.create!(
+    title: row['name'], 
+    description: row['description'],
+    price: row['price'],
+    stock_quantity: row['stock quantity'], 
+    category: category
   )
 end
 
+puts "Created #{Category.count} categories."
 puts "Created #{Product.count} products."
